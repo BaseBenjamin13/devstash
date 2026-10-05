@@ -10,6 +10,14 @@
       "headers": {
         "Authorization": "Bearer ctx7sk-0daab431-06b4-45d8-bb23-fe3668b1a31b"
       }
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ],
+      "env": {}
     }
   }
 }
