@@ -1,16 +1,36 @@
-# Current Feature
-
-_None — pick the next feature and document it here._
+# Current Feature: Auth Phase 1 — NextAuth + GitHub Provider
 
 ## Status
 
-Not started
+In Progress
 
 ## Goals
 
-<!-- Describe the next feature here -->
+- Install NextAuth v5 (`next-auth@beta`) and `@auth/prisma-adapter`
+- Split auth config for edge compatibility:
+  - `src/auth.config.ts` — edge-compatible config (providers only, no adapter)
+  - `src/auth.ts` — full config with Prisma adapter and `session: { strategy: 'jwt' }`
+- Add GitHub OAuth provider
+- `src/app/api/auth/[...nextauth]/route.ts` exports `handlers` from `auth.ts`
+- `src/proxy.ts` protects `/dashboard/*` and redirects unauthenticated users to sign-in
+- `src/types/next-auth.d.ts` extends `Session` with `user.id`
 
 ## Notes
+
+- Use Context7 to verify the newest NextAuth v5 config and conventions before writing code
+- Use `next-auth@beta`, not `@latest` (that installs v4)
+- Proxy file lives at `src/proxy.ts` (same level as `app/`) and uses a named export: `export const proxy = auth(...)`, not a default export
+- Don't set a custom `pages.signIn` — use NextAuth's default sign-in page for testing
+- Env vars: `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`
+- Testing:
+  1. Go to `/dashboard` → should redirect to sign-in
+  2. Click "Sign in with GitHub"
+  3. Verify redirect back to `/dashboard` after auth
+- References:
+  - Edge compatibility: https://authjs.dev/getting-started/installation#edge-compatibility
+  - Prisma adapter: https://authjs.dev/getting-started/adapters/prisma
+- Spec: @context/features/auth-phase-1-spec.md
+- Demo user email changed from `benmorgiewicz@gmail.com` to `demouser@devstash.io` (seed, `src/lib/db/user.ts`, `scripts/test-db.ts`, and the existing dev-branch row) — GitHub sign-in with the same email hit `OAuthAccountNotLinked` against the seeded user
 
 ## History
 

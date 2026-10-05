@@ -13,7 +13,7 @@ async function main() {
   console.log("User count:", userCount);
 
   const demoUser = await prisma.user.findUnique({
-    where: { email: "benmorgiewicz@gmail.com" },
+    where: { email: "demouser@devstash.io" },
     include: {
       collections: {
         include: {

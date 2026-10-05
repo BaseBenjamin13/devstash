@@ -6,7 +6,7 @@ import { ContentType, PrismaClient } from "../src/generated/prisma/client";
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
-const DEMO_USER_EMAIL = "benmorgiewicz@gmail.com";
+const DEMO_USER_EMAIL = "demouser@devstash.io";
 
 const SYSTEM_ITEM_TYPES = [
   { name: "snippet", icon: "Code", color: "#3b82f6" },
