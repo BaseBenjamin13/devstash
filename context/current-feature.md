@@ -1,16 +1,41 @@
-# Current Feature
-
-_None — pick the next feature and document it here._
+# Current Feature: Auth Phase 2 — Email/Password Credentials Provider
 
 ## Status
 
-Not started
+In Progress
 
 ## Goals
 
-<!-- Describe the next feature here -->
+- Add a Credentials (email/password) provider alongside GitHub, using the split-config pattern:
+  - `src/auth.config.ts` — Credentials provider with an `authorize: () => null` placeholder (edge-safe)
+  - `src/auth.ts` — override the Credentials provider with real bcryptjs validation against `User.password`
+- `POST /api/auth/register` route:
+  - Accepts `name`, `email`, `password`, `confirmPassword`
+  - Validates that the passwords match
+  - Rejects an email that already exists
+  - Hashes the password with bcryptjs and creates the user
+  - Returns a success/error response
+- Email/password sign-in works from NextAuth's default `/api/auth/signin` page and redirects to `/dashboard`
+- GitHub OAuth keeps working
 
 ## Notes
+
+- `User.password` already exists (added by the `add_user_password` migration during Seed Data), so no migration should be needed — confirm before starting
+- `bcryptjs` is already installed
+- Coding standards say to validate inputs with Zod, but `zod` isn't installed yet
+- Testing:
+  1. Register via curl:
+     ```bash
+     curl -X POST http://localhost:3000/api/auth/register \
+       -H "Content-Type: application/json" \
+       -d '{"name":"Test","email":"test@test.com","password":"password123","confirmPassword":"password123"}'
+     ```
+  2. Go to `/api/auth/signin`
+  3. Sign in with email/password
+  4. Verify redirect to `/dashboard`
+  5. Verify GitHub OAuth still works
+- Reference: https://authjs.dev/getting-started/authentication/credentials
+- Spec: @context/features/auth-phase-2-spec.md
 
 ## History
 
