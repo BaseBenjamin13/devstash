@@ -1,41 +1,16 @@
-# Current Feature: Auth Phase 2 — Email/Password Credentials Provider
+# Current Feature
+
+_None — pick the next feature and document it here._
 
 ## Status
 
-In Progress
+Not started
 
 ## Goals
 
-- Add a Credentials (email/password) provider alongside GitHub, using the split-config pattern:
-  - `src/auth.config.ts` — Credentials provider with an `authorize: () => null` placeholder (edge-safe)
-  - `src/auth.ts` — override the Credentials provider with real bcryptjs validation against `User.password`
-- `POST /api/auth/register` route:
-  - Accepts `name`, `email`, `password`, `confirmPassword`
-  - Validates that the passwords match
-  - Rejects an email that already exists
-  - Hashes the password with bcryptjs and creates the user
-  - Returns a success/error response
-- Email/password sign-in works from NextAuth's default `/api/auth/signin` page and redirects to `/dashboard`
-- GitHub OAuth keeps working
+<!-- Describe the next feature here -->
 
 ## Notes
-
-- `User.password` already exists (added by the `add_user_password` migration during Seed Data), so no migration should be needed — confirm before starting
-- `bcryptjs` is already installed
-- Coding standards say to validate inputs with Zod, but `zod` isn't installed yet
-- Testing:
-  1. Register via curl:
-     ```bash
-     curl -X POST http://localhost:3000/api/auth/register \
-       -H "Content-Type: application/json" \
-       -d '{"name":"Test","email":"test@test.com","password":"password123","confirmPassword":"password123"}'
-     ```
-  2. Go to `/api/auth/signin`
-  3. Sign in with email/password
-  4. Verify redirect to `/dashboard`
-  5. Verify GitHub OAuth still works
-- Reference: https://authjs.dev/getting-started/authentication/credentials
-- Spec: @context/features/auth-phase-2-spec.md
 
 ## History
 
@@ -54,3 +29,4 @@ In Progress
 - Add Pro Badge to Sidebar: added the ShadCN `Badge` component (`src/components/ui/badge.tsx`) and a small `isProType()` check in `sidebar-content.tsx` that shows a subtle, uppercase "PRO" badge (outline variant, `text-amber-500`, matching the favorites star color) next to the File and Image item-type links. Spec: @context/features/add-pro-badge-sidebar.md
 - Dashboard Header Accessibility & Deduplicated Collections Fetch (from code-scanner review): added `aria-label`s to the "New Collection" / "New Item" header buttons (their text is `hidden` below `sm`) and to the search input in `dashboard-header.tsx`. In `src/lib/db/collections.ts`, removed `fetchCollectionCards`; `getSidebarCollections` (React `cache`-wrapped) now owns the single `collection.findMany`, and `getRecentCollections(limit)` slices its result, so `/dashboard` runs one collections query instead of two. SQL-aggregation rewrite and composite indexes deferred.
 - Auth Phase 1 — NextAuth + GitHub Provider: installed `next-auth@5.0.0-beta.32` and `@auth/prisma-adapter`. Split config for edge compatibility: `src/auth.config.ts` (GitHub provider only, no adapter) and `src/auth.ts` (Prisma adapter on the existing `src/lib/prisma.ts` client, `session: { strategy: "jwt" }`, `session` callback copies `token.sub` to `session.user.id`). `src/app/api/auth/[...nextauth]/route.ts` exports `GET`/`POST` from `handlers`. `src/proxy.ts` (`export const proxy = auth(...)`, matcher `/dashboard/:path*`) redirects unauthenticated requests to NextAuth's default `/api/auth/signin` with a `callbackUrl`. `src/types/next-auth.d.ts` adds `user.id` to `Session`. GitHub sign-in hit `OAuthAccountNotLinked` because the seeded demo user shared the GitHub email, so the demo user is now `demouser@devstash.io` (seed, `src/lib/db/user.ts`, `scripts/test-db.ts`, and the existing dev-branch row renamed in place). Added `AUTH_*` vars to `.env.example` and ignored `/.playwright-mcp`. Dashboard data still resolves the demo user via `getCurrentUserId` — switching it to the session user is deferred. Spec: @context/features/auth-phase-1-spec.md
+- Auth Phase 2 — Email/Password Credentials Provider: `src/auth.config.ts` adds a Credentials provider (email/password fields) with an edge-safe `authorize: () => null` placeholder; `src/auth.ts` filters that placeholder out of `authConfig.providers` and adds the real Credentials provider, which Zod-validates input, looks the user up by email, and `bcrypt.compare`s against `User.password` (OAuth-only users with no password are rejected). New `POST /api/auth/register` (`src/app/api/auth/register/route.ts`) Zod-validates `name`/`email`/`password`/`confirmPassword`, rejects an existing email with 409 (also catches the `P2002` race), hashes with bcryptjs (12 rounds, matching the seed), and returns `{ success, data, error }` (201/400/409/500). Zod schemas (`signInSchema`, `registerSchema`; email trimmed + lowercased, password 8–72 chars, passwords must match) live in `src/lib/validations/auth.ts`; installed `zod`. No migration needed — `User.password` already existed. Tested: curl registration + error cases, wrong password rejected, `test@test.com` sign-in redirects to `/dashboard` with `session.user.id` set. Known quirk: after a failed sign-in, NextAuth's default page drops `callbackUrl`. Spec: @context/features/auth-phase-2-spec.md
