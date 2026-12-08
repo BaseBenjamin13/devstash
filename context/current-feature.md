@@ -1,16 +1,19 @@
-# Current Feature
-
-_None — pick the next feature and document it here._
+# Current Feature: Registration Success Toast
 
 ## Status
 
-Not started
+In Progress
 
 ## Goals
 
-<!-- Describe the next feature here -->
+- Install `@radix-ui/react-toast` and add toast UI primitives
+- Mount a single `Toaster` app-wide and expose a reusable `toast()` helper
+- After a successful registration, show "Account created successfully! You can now sign in" as a toast that is visible after the redirect to `/sign-in`
 
 ## Notes
+
+- The toast replaces the inline success notice on the sign-in page
+- Firing `toast()` in the register form right before `router.push` wasn't reliably visible after the redirect, so the sign-in page fires it instead: register redirects to `/sign-in?registered=1`, and `RegisteredToast` (rendered only when the param is present) shows the toast on mount, then `router.replace`s the param away so a refresh doesn't re-show it (`callbackUrl` is kept)
 
 ## History
 

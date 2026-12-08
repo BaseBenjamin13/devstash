@@ -15,10 +15,9 @@ type FieldErrors = Partial<Record<"email" | "password", string>>;
 interface SignInFormProps {
   callbackUrl?: string;
   initialError?: string;
-  notice?: string;
 }
 
-export function SignInForm({ callbackUrl, initialError, notice }: SignInFormProps) {
+export function SignInForm({ callbackUrl, initialError }: SignInFormProps) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState(initialError);
   const [isPending, startTransition] = useTransition();
@@ -47,8 +46,7 @@ export function SignInForm({ callbackUrl, initialError, notice }: SignInFormProp
 
   return (
     <div className="space-y-4">
-      {notice && !formError && <FormAlert variant="success" message={notice} />}
-      {formError && <FormAlert variant="error" message={formError} />}
+      {formError && <FormAlert message={formError} />}
 
       <form action={signInWithGitHub.bind(null, callbackUrl)}>
         <Button type="submit" variant="outline" className="h-9 w-full">

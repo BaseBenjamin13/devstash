@@ -66,7 +66,7 @@ export function RegisterForm() {
 
   return (
     <div className="space-y-4">
-      {formError && <FormAlert variant="error" message={formError} />}
+      {formError && <FormAlert message={formError} />}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <FormField id="name" label="Name" autoComplete="name" error={fieldErrors.name} />

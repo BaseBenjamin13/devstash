@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { RegisteredToast } from "@/components/auth/registered-toast";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -23,12 +24,10 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const initialError = errorCode
     ? (AUTH_ERROR_MESSAGES[errorCode] ?? DEFAULT_AUTH_ERROR)
     : undefined;
-  const notice = firstParam(params.registered)
-    ? "Account created. Sign in to continue."
-    : undefined;
 
   return (
     <Card>
+      {firstParam(params.registered) && <RegisteredToast />}
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
         <CardDescription>Welcome back to DevStash.</CardDescription>
@@ -37,7 +36,6 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
         <SignInForm
           callbackUrl={firstParam(params.callbackUrl)}
           initialError={initialError}
-          notice={notice}
         />
       </CardContent>
     </Card>
