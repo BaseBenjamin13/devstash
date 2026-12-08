@@ -1,45 +1,16 @@
-# Current Feature: Auth Phase 3 — Sign In, Register & Sign Out UI
+# Current Feature
+
+_None — pick the next feature and document it here._
 
 ## Status
 
-In Progress
+Not started
 
 ## Goals
 
-- Custom sign-in page at `/sign-in` replacing NextAuth's default page:
-  - Email and password fields
-  - "Sign in with GitHub" button
-  - Link to `/register`
-  - Form validation and error display
-- Custom register page at `/register`:
-  - Name, email, password, confirm password fields
-  - Validation (passwords match, email format)
-  - Submits to `/api/auth/register`
-  - Redirects to `/sign-in` on success
-- Sidebar footer shows the signed-in user instead of `mock-data.ts`:
-  - Avatar (GitHub `image`, or initials fallback) and user name
-  - Clicking the avatar opens a dropdown/dropup with "Sign out"
-  - Link to `/profile`
-- Reusable avatar component that handles both image and initials (e.g. "Brad Traversy" → "BT")
+<!-- Describe the next feature here -->
 
 ## Notes
-
-- Spec conflicts, resolved (defaults accepted at `/feature start`):
-  - Avatar click opens a menu with a "Profile" link (`/profile`) and "Sign out"
-  - Avatar lives in the sidebar footer (spec's "top bar" in testing step 4 treated as a typo)
-  - `/profile` is a link only — no page yet
-- Point NextAuth at the custom page (`pages.signIn: "/sign-in"`) and update `src/proxy.ts` to redirect there instead of `/api/auth/signin`
-- Reuse the Zod schemas in `src/lib/validations/auth.ts` for client-side validation
-- Use shadcn/ui components (check which are installed: input, label, card, avatar, dropdown-menu)
-- Testing:
-  1. Go to `/sign-in` → custom page renders
-  2. Sign in with GitHub → flow works
-  3. Sign in with email/password → flow works
-  4. Avatar shows (GitHub image or initials)
-  5. Click avatar → dropdown appears
-  6. Click "Sign out" → logged out and redirected
-  7. Go to `/register` → create account → redirected to `/sign-in`
-- Spec: @context/features/auth-phase-3-spec.md
 
 ## History
 
@@ -59,3 +30,4 @@ In Progress
 - Dashboard Header Accessibility & Deduplicated Collections Fetch (from code-scanner review): added `aria-label`s to the "New Collection" / "New Item" header buttons (their text is `hidden` below `sm`) and to the search input in `dashboard-header.tsx`. In `src/lib/db/collections.ts`, removed `fetchCollectionCards`; `getSidebarCollections` (React `cache`-wrapped) now owns the single `collection.findMany`, and `getRecentCollections(limit)` slices its result, so `/dashboard` runs one collections query instead of two. SQL-aggregation rewrite and composite indexes deferred.
 - Auth Phase 1 — NextAuth + GitHub Provider: installed `next-auth@5.0.0-beta.32` and `@auth/prisma-adapter`. Split config for edge compatibility: `src/auth.config.ts` (GitHub provider only, no adapter) and `src/auth.ts` (Prisma adapter on the existing `src/lib/prisma.ts` client, `session: { strategy: "jwt" }`, `session` callback copies `token.sub` to `session.user.id`). `src/app/api/auth/[...nextauth]/route.ts` exports `GET`/`POST` from `handlers`. `src/proxy.ts` (`export const proxy = auth(...)`, matcher `/dashboard/:path*`) redirects unauthenticated requests to NextAuth's default `/api/auth/signin` with a `callbackUrl`. `src/types/next-auth.d.ts` adds `user.id` to `Session`. GitHub sign-in hit `OAuthAccountNotLinked` because the seeded demo user shared the GitHub email, so the demo user is now `demouser@devstash.io` (seed, `src/lib/db/user.ts`, `scripts/test-db.ts`, and the existing dev-branch row renamed in place). Added `AUTH_*` vars to `.env.example` and ignored `/.playwright-mcp`. Dashboard data still resolves the demo user via `getCurrentUserId` — switching it to the session user is deferred. Spec: @context/features/auth-phase-1-spec.md
 - Auth Phase 2 — Email/Password Credentials Provider: `src/auth.config.ts` adds a Credentials provider (email/password fields) with an edge-safe `authorize: () => null` placeholder; `src/auth.ts` filters that placeholder out of `authConfig.providers` and adds the real Credentials provider, which Zod-validates input, looks the user up by email, and `bcrypt.compare`s against `User.password` (OAuth-only users with no password are rejected). New `POST /api/auth/register` (`src/app/api/auth/register/route.ts`) Zod-validates `name`/`email`/`password`/`confirmPassword`, rejects an existing email with 409 (also catches the `P2002` race), hashes with bcryptjs (12 rounds, matching the seed), and returns `{ success, data, error }` (201/400/409/500). Zod schemas (`signInSchema`, `registerSchema`; email trimmed + lowercased, password 8–72 chars, passwords must match) live in `src/lib/validations/auth.ts`; installed `zod`. No migration needed — `User.password` already existed. Tested: curl registration + error cases, wrong password rejected, `test@test.com` sign-in redirects to `/dashboard` with `session.user.id` set. Known quirk: after a failed sign-in, NextAuth's default page drops `callbackUrl`. Spec: @context/features/auth-phase-2-spec.md
+- Auth Phase 3 — Sign In, Register & Sign Out UI: custom `/sign-in` and `/register` pages in an `(auth)` route group (centered shadcn `Card`). `pages.signIn: "/sign-in"` in `src/auth.config.ts`, and `src/proxy.ts` now redirects there with a relative `callbackUrl`. Sign-in form (`src/components/auth/sign-in-form.tsx`) validates with `signInSchema` client-side and calls server actions in `src/actions/auth.ts` (`signInWithCredentials` maps `CredentialsSignin` to "Invalid email or password" and keeps `callbackUrl` across failures; `signInWithGitHub`; `signOutUser` → `/sign-in`); OAuth `?error=` codes and the `?registered=1` notice render via `FormAlert`. Register form validates with `registerSchema`, POSTs to `/api/auth/register`, shows server errors (e.g. 409), and redirects to `/sign-in?registered=1`. `src/lib/safe-redirect.ts` restricts `callbackUrl` to same-origin paths. Reusable `UserAvatar` (`src/components/auth/user-avatar.tsx`, GitHub image or initials, e.g. "BT"). Sidebar footer: `DashboardSidebar` reads `auth()` and passes a `SessionUser` (`src/types/user.ts`) down to a new `UserMenu` drop-up (Profile → `/profile`, link only; Sign out); removed mock `currentUser`. Added shadcn `avatar`, `dropdown-menu`, `label`, `card` (imports switched from the `cn` npm package the CLI added back to `@/lib/utils`). Spec ambiguities resolved: avatar click opens the menu, avatar stays in the sidebar, no `/profile` page yet. Not fixed: app-wide serif font (`--font-sans: var(--font-sans)` self-reference in `globals.css`); dashboard data still uses the demo user via `getCurrentUserId`. Spec: @context/features/auth-phase-3-spec.md
