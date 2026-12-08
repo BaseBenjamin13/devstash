@@ -6,6 +6,7 @@ import type { NextAuthConfig } from "next-auth";
 // Credentials is a placeholder here; `auth.ts` replaces it with the real
 // bcrypt check, which needs the database.
 export default {
+  pages: { signIn: "/sign-in" },
   providers: [
     GitHub,
     Credentials({

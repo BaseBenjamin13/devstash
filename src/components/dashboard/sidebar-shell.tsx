@@ -5,17 +5,20 @@ import { SidebarContent } from "@/components/dashboard/sidebar-content";
 import { useSidebar } from "@/components/dashboard/sidebar-provider";
 import type { CollectionCardData } from "@/lib/db/collections";
 import type { ItemTypeWithCount } from "@/lib/db/items";
+import type { SessionUser } from "@/types/user";
 
 interface SidebarShellProps {
   itemTypes: ItemTypeWithCount[];
   favoriteCollections: CollectionCardData[];
   recentCollections: CollectionCardData[];
+  user: SessionUser | null;
 }
 
 export function SidebarShell({
   itemTypes,
   favoriteCollections,
   recentCollections,
+  user,
 }: SidebarShellProps) {
   const { collapsed, mobileOpen, closeMobileSidebar } = useSidebar();
 
@@ -32,6 +35,7 @@ export function SidebarShell({
           itemTypes={itemTypes}
           favoriteCollections={favoriteCollections}
           recentCollections={recentCollections}
+          user={user}
         />
       </aside>
 
@@ -55,6 +59,7 @@ export function SidebarShell({
           itemTypes={itemTypes}
           favoriteCollections={favoriteCollections}
           recentCollections={recentCollections}
+          user={user}
         />
       </aside>
     </>

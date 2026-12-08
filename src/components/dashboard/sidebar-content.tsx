@@ -1,25 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { PanelLeft, Settings, Star } from "lucide-react";
+import { PanelLeft, Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/dashboard/sidebar-provider";
+import { UserMenu } from "@/components/dashboard/user-menu";
 import { getTypeIcon, itemTypeSlug } from "@/lib/icon-map";
 import type { CollectionCardData } from "@/lib/db/collections";
 import type { ItemTypeWithCount } from "@/lib/db/items";
-import { currentUser } from "@/lib/mock-data";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
+import type { SessionUser } from "@/types/user";
 
 function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -37,12 +29,14 @@ export function SidebarContent({
   itemTypes,
   favoriteCollections,
   recentCollections,
+  user,
 }: {
   collapsed: boolean;
   onNavigate?: () => void;
   itemTypes: ItemTypeWithCount[];
   favoriteCollections: CollectionCardData[];
   recentCollections: CollectionCardData[];
+  user: SessionUser | null;
 }) {
   const { toggleSidebar } = useSidebar();
 
@@ -188,22 +182,11 @@ export function SidebarContent({
         )}
       </nav>
 
-      <div className="flex items-center gap-2.5 border-t border-border p-3">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-medium text-secondary-foreground">
-          {initials(currentUser.name)}
+      {user && (
+        <div className="border-t border-border p-1.5">
+          <UserMenu user={user} collapsed={collapsed} onNavigate={onNavigate} />
         </div>
-        {!collapsed && (
-          <>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{currentUser.name}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {currentUser.email}
-              </p>
-            </div>
-            <Settings className="size-4 shrink-0 text-muted-foreground" />
-          </>
-        )}
-      </div>
+      )}
     </div>
   );
 }

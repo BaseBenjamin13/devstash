@@ -1,16 +1,45 @@
-# Current Feature
-
-_None — pick the next feature and document it here._
+# Current Feature: Auth Phase 3 — Sign In, Register & Sign Out UI
 
 ## Status
 
-Not started
+In Progress
 
 ## Goals
 
-<!-- Describe the next feature here -->
+- Custom sign-in page at `/sign-in` replacing NextAuth's default page:
+  - Email and password fields
+  - "Sign in with GitHub" button
+  - Link to `/register`
+  - Form validation and error display
+- Custom register page at `/register`:
+  - Name, email, password, confirm password fields
+  - Validation (passwords match, email format)
+  - Submits to `/api/auth/register`
+  - Redirects to `/sign-in` on success
+- Sidebar footer shows the signed-in user instead of `mock-data.ts`:
+  - Avatar (GitHub `image`, or initials fallback) and user name
+  - Clicking the avatar opens a dropdown/dropup with "Sign out"
+  - Link to `/profile`
+- Reusable avatar component that handles both image and initials (e.g. "Brad Traversy" → "BT")
 
 ## Notes
+
+- Spec conflicts, resolved (defaults accepted at `/feature start`):
+  - Avatar click opens a menu with a "Profile" link (`/profile`) and "Sign out"
+  - Avatar lives in the sidebar footer (spec's "top bar" in testing step 4 treated as a typo)
+  - `/profile` is a link only — no page yet
+- Point NextAuth at the custom page (`pages.signIn: "/sign-in"`) and update `src/proxy.ts` to redirect there instead of `/api/auth/signin`
+- Reuse the Zod schemas in `src/lib/validations/auth.ts` for client-side validation
+- Use shadcn/ui components (check which are installed: input, label, card, avatar, dropdown-menu)
+- Testing:
+  1. Go to `/sign-in` → custom page renders
+  2. Sign in with GitHub → flow works
+  3. Sign in with email/password → flow works
+  4. Avatar shows (GitHub image or initials)
+  5. Click avatar → dropdown appears
+  6. Click "Sign out" → logged out and redirected
+  7. Go to `/register` → create account → redirected to `/sign-in`
+- Spec: @context/features/auth-phase-3-spec.md
 
 ## History
 

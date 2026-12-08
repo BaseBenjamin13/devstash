@@ -54,14 +54,6 @@ export function itemTypeSlug(name: string): string {
   return `${name.toLowerCase()}s`;
 }
 
-export const currentUser: User = {
-  id: "user-1",
-  name: "John Doe",
-  email: "john@example.com",
-  image: null,
-  isPro: false,
-};
-
 export const itemTypes: ItemType[] = [
   { id: "type-snippet", name: "Snippet", icon: "Code", color: "#3b82f6", isSystem: true },
   { id: "type-prompt", name: "Prompt", icon: "Sparkles", color: "#8b5cf6", isSystem: true },
